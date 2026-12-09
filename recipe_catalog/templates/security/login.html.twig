@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Вход{% endblock %}
+
+{% block body %}
+    <main class="auth-container">
+        <div class="auth-card">
+
+            <h1>Вход в аккаунт</h1>
+
+            {% if error %}
+                <div class="auth-error">
+                    Неверный email или пароль
+                </div>
+            {% endif %}
+
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+            {{ form_end(form) }}
+
+            <div class="auth-footer">
+                <p>Нет аккаунта?</p>
+
+                <a href="{{ path('app_register') }}">
+                    Зарегистрироваться
+                </a>
+            </div>
+
+        </div>
+
+        <a class="back-link" href="{{ path('recipe_index') }}">
+            ← Вернуться к рецептам
+        </a>
+    </main>
+{% endblock %}

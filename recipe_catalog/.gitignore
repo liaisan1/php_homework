@@ -10,3 +10,9 @@
 ###< symfony/framework-bundle ###
 /.env.dev
 /AGENTS.md
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###
+
+/public/uploads/

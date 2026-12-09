@@ -10,6 +10,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[AsCommand(
     name: 'app:load-recipes',
@@ -18,7 +19,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 class LoadRecipesCommand extends Command
 {
     public function __construct(
-        private EntityManagerInterface $entityManager
+        private EntityManagerInterface $entityManager,
+        private UserPasswordHasherInterface $passwordHasher
     ) {
         parent::__construct();
     }
@@ -27,10 +29,39 @@ class LoadRecipesCommand extends Command
         InputInterface $input,
         OutputInterface $output
     ): int {
+        $user = $this->entityManager
+            ->getRepository(User::class)
+            ->findOneBy(['email' => 'anna@example.com']);
+
+        if ($user !== null) {
+            if ($user->getPassword() === 'test-data-no-login') {
+                $user->setPassword(
+                    $this->passwordHasher->hashPassword(
+                        $user,
+                        bin2hex(random_bytes(32))
+                    )
+                );
+
+                $this->entityManager->flush();
+
+                $output->writeln('Пароль тестового пользователя обновлён');
+            }
+
+            $output->writeln('Тестовые данные уже существуют');
+
+            return Command::SUCCESS;
+        }
+
         $user = new User();
         $user->setName('Анна');
         $user->setEmail('anna@example.com');
-        $user->setPassword('test-data-no-login');
+
+        $user->setPassword(
+            $this->passwordHasher->hashPassword(
+                $user,
+                bin2hex(random_bytes(32))
+            )
+        );
 
         $this->entityManager->persist($user);
 
@@ -53,10 +84,16 @@ class LoadRecipesCommand extends Command
         ];
 
         foreach ($categories as $categoryName => $recipes) {
-            $category = new Category();
-            $category->setName($categoryName);
+            $category = $this->entityManager
+                ->getRepository(Category::class)
+                ->findOneBy(['name' => $categoryName]);
 
-            $this->entityManager->persist($category);
+            if ($category === null) {
+                $category = new Category();
+                $category->setName($categoryName);
+
+                $this->entityManager->persist($category);
+            }
 
             foreach ($recipes as $data) {
                 $recipe = new Recipe();

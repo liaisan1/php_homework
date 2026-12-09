@@ -3,24 +3,105 @@
 {% block title %}Каталог рецептов{% endblock %}
 
 {% block body %}
-    <div class="container">
-        <h1>Каталог рецептов</h1>
-        <p>Здесь собраны рецепты различных блюд</p>
+    <main class="container">
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-label">ГОТОВИМ С УДОВОЛЬСТВИЕМ</span>
 
-        <h2>Все рецепты</h2>
+                <h1>Вдохновение на каждый день</h1>
 
-        {% for recipe in recipes %}
-            <div class="recipe-card">
-                <h3>
-                    <a href="{{ path('recipe_show', {id: recipe.id}) }}">
-                        {{ recipe.title }}
-                    </a>
-                </h3>
+                <p>
+                    Открывайте новые блюда, делитесь любимыми
+                    рецептами и готовьте с удовольствием.
+                </p>
 
-                <p>{{ recipe.description }}</p>
+                <a href="#catalog" class="add-button">
+                    Смотреть рецепты
+                </a>
             </div>
-        {% else %}
-            <p>Рецептов пока нет</p>
-        {% endfor %}
-    </div>
+
+            <img class="hero-image"
+                 src="{{ asset('images/banner.png') }}"
+                 alt="Свежие продукты">
+        </section>
+
+        <section id="catalog">
+            <div class="category-buttons"
+                 id="category-filter"
+                 data-url="{{ path('api_recipes') }}">
+
+                <button type="button"
+                        class="category-button active"
+                        data-category="0">
+                    Все рецепты
+                </button>
+
+                {% for category in categories %}
+                    <button type="button"
+                            class="category-button"
+                            data-category="{{ category.id }}">
+                        {{ category.name }}
+                    </button>
+                {% endfor %}
+            </div>
+
+            <h2>Найдите свой рецепт</h2>
+
+            <div id="recipe-list"
+                 class="recipe-grid"
+                 data-borsch="{{ asset('images/borsch.png') }}"
+                 data-salad="{{ asset('images/salad.png') }}"
+                 data-syrniki="{{ asset('images/syrniki.png') }}">
+
+                {% for recipe in recipes %}
+                    <article class="recipe-card">
+
+                        {% set image = null %}
+
+                        {% if recipe.image %}
+                            {% set image = 'uploads/recipes/' ~ recipe.image %}
+                        {% elseif recipe.title == 'Борщ' %}
+                            {% set image = 'images/borsch.png' %}
+                        {% elseif recipe.title == 'Овощной салат' %}
+                            {% set image = 'images/salad.png' %}
+                        {% elseif recipe.title == 'Сырники' %}
+                            {% set image = 'images/syrniki.png' %}
+                        {% endif %}
+
+                        <a href="{{ path('recipe_show', {id: recipe.id}) }}">
+                            {% if image %}
+                                <img class="recipe-image"
+                                     src="{{ asset(image) }}"
+                                     alt="{{ recipe.title }}">
+                            {% else %}
+                                <div class="recipe-placeholder">
+                                    Мои рецепты
+                                </div>
+                            {% endif %}
+                        </a>
+
+                        <div class="recipe-content">
+                            <span class="recipe-category">
+                                {{ recipe.category.name }}
+                            </span>
+
+                            <h3>
+                                <a href="{{ path('recipe_show', {id: recipe.id}) }}">
+                                    {{ recipe.title }}
+                                </a>
+                            </h3>
+
+                            <p>{{ recipe.description }}</p>
+
+                            <span class="recipe-author">
+                                Автор: {{ recipe.author.name }}
+                            </span>
+                        </div>
+                    </article>
+                {% else %}
+                    <p>Рецептов пока нет</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
 {% endblock %}

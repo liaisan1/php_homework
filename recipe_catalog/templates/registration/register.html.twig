@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block body %}
+    <main class="auth-container">
+        <div class="auth-card">
+
+            <h1>Регистрация</h1>
+
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+            {{ form_end(form) }}
+
+            <div class="auth-footer">
+                <p>Уже есть аккаунт?</p>
+
+                <a href="{{ path('app_login') }}">
+                    Войти
+                </a>
+            </div>
+
+        </div>
+
+        <a class="back-link" href="{{ path('recipe_index') }}">
+            ← Вернуться к рецептам
+        </a>
+    </main>
+{% endblock %}  

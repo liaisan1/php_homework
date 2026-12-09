@@ -3,47 +3,77 @@
 {% block title %}{{ recipe.title }}{% endblock %}
 
 {% block body %}
-    <div class="container">
+    <main class="container">
         <div class="recipe-details">
-            <h1>{{ recipe.title }}</h1>
-
-            <p>{{ recipe.description }}</p>
-
-            <h2>Ингредиенты</h2>
-            <p>{{ recipe.ingredients }}</p>
-
-            <h2>Способ приготовления</h2>
-            <p>{{ recipe.instructions }}</p>
-
-            <h2>Категория</h2>
-            <p>{{ recipe.category.name }}</p>
-
-            <h2>Автор</h2>
-            <p>{{ recipe.author.name }}</p>
-
-            <a class="add-button" href="{{ path('recipe_edit', {id: recipe.id}) }}">
-                Редактировать рецепт
-            </a>
-
-            <form
-                action="{{ path('recipe_delete', {id: recipe.id}) }}"
-                method="post"
-                onsubmit="return confirm('Удалить этот рецепт?')"
-            >
-                <input
-                    type="hidden"
-                    name="_token"
-                    value="{{ csrf_token('delete_recipe_' ~ recipe.id) }}"
-                >
-
-                <button type="submit" class="delete-button">
-                    Удалить рецепт
-                </button>
-            </form>
 
             <a class="back-link" href="{{ path('recipe_index') }}">
-                Вернуться к списку рецептов
+                ← Все рецепты
             </a>
+
+            <div class="detail-heading">
+                <span class="recipe-category">
+                    {{ recipe.category.name }}
+                </span>
+
+                <h1>{{ recipe.title }}</h1>
+
+                <p>{{ recipe.description }}</p>
+
+                <span class="detail-author">
+                    Автор: {{ recipe.author.name }}
+                </span>
+            </div>
+
+            {% set image = null %}
+
+            {% if recipe.image %}
+                {% set image = 'uploads/recipes/' ~ recipe.image %}
+            {% elseif recipe.title == 'Борщ' %}
+                {% set image = 'images/borsch.png' %}
+            {% elseif recipe.title == 'Овощной салат' %}
+                {% set image = 'images/salad.png' %}
+            {% elseif recipe.title == 'Сырники' %}
+                {% set image = 'images/syrniki.png' %}
+            {% endif %}
+
+            {% if image %}
+                <img class="detail-image"
+                     src="{{ asset(image) }}"
+                     alt="{{ recipe.title }}">
+            {% endif %}
+
+            <section class="ingredients-section">
+                <h2>Ингредиенты</h2>
+                <p>{{ recipe.ingredients }}</p>
+            </section>
+
+            <section class="instructions-section">
+                <h2>Способ приготовления</h2>
+                <p>{{ recipe.instructions }}</p>
+            </section>
+
+            {% if app.user and app.user.id == recipe.author.id %}
+                <div class="recipe-actions">
+
+                    <a class="add-button"
+                       href="{{ path('recipe_edit', {id: recipe.id}) }}">
+                        Редактировать рецепт
+                    </a>
+
+                    <form action="{{ path('recipe_delete', {id: recipe.id}) }}"
+                          method="post"
+                          data-confirm-delete>
+
+                        <input type="hidden"
+                               name="_token"
+                               value="{{ csrf_token('delete_recipe_' ~ recipe.id) }}">
+
+                        <button type="submit" class="delete-button">
+                            Удалить рецепт
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
         </div>
-    </div>
+    </main>
 {% endblock %}
